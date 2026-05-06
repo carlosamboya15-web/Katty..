@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti ❤️</title>
+
+<style>
+body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+    background:black;
+    overflow:hidden;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* PANTALLA INICIAL */
+#inicio{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+}
+
+#inicio button{
+    padding:14px 28px;
+    border:none;
+    border-radius:25px;
+    background:#ff4d6d;
+    color:white;
+    font-size:18px;
+}
+
+/* CONTENEDOR */
+.container{
+    display:none;
+    position:relative;
+    width:92vw;
+    height:92vw;
+    max-width:600px;
+    max-height:600px;
+}
+
+/* FONDO */
+.bg{
+    position:absolute;
+    width:100%;
+    height:100%;
+    filter:blur(25px) brightness(0.5);
+}
+
+/* SLIDESHOW */
+#slideshow img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    position:absolute;
+    opacity:0;
+    transition:1s;
+    border-radius:30px;
+}
+
+#slideshow img.active{
+    opacity:1;
+}
+
+/* TEXTO */
+.overlay{
+    position:absolute;
+    bottom:25px;
+    width:100%;
+    text-align:center;
+    padding:0 10px;
+}
+
+#nombre{
+    font-size:32px;
+    font-weight:bold;
+    text-shadow:0 0 25px pink, 0 0 40px red;
+}
+
+#poema{
+    font-size:22px;
+    font-weight:bold;
+    text-shadow:0 0 10px black;
+    margin-top:5px;
+}
+
+#contador{
+    font-size:14px;
+    margin-top:5px;
+    opacity:0.8;
+}
+
+/* BOTONES */
+.respuesta button{
+    margin:5px;
+    padding:12px 18px;
+    border:none;
+    border-radius:18px;
+    font-size:16px;
+}
+
+/* CORAZONES */
+.corazon{
+    position:fixed;
+    bottom:-50px;
+    animation:subir 5s linear infinite;
+}
+@keyframes subir{100%{transform:translateY(-100vh);}}
+
+</style>
+</head>
+
+<body>
+
+<!-- INICIO -->
+<div id="inicio">
+<h2>✨ Tengo algo para ti ✨</h2>
+<button onclick="entrar()">Abrir 💕</button>
+</div>
+
+<!-- CONTENIDO -->
+<div class="container" id="contenido">
+
+<img src="1.jpeg" class="bg" id="bg">
+
+<div id="slideshow">
+<img src="1.jpeg" class="active">
+<img src="2.jpeg">
+<img src="3.jpeg">
+<img src="4.jpeg">
+<img src="5.jpeg">
+<img src="6.jpeg">
+</div>
+
+<div class="overlay">
+<div id="nombre">Para: Katty 💕</div>
+<div id="poema"></div>
+<div id="contador"></div>
+
+<div class="respuesta">
+<p>¿Te gusta? 😏</p>
+<button onclick="si()">Sí ❤️</button>
+<button id="no">No 💔</button>
+</div>
+
+</div>
+
+</div>
+
+<audio id="audio" loop>
+<source src="musica.mp3">
+</audio>
+
+<script>
+
+/* ENTRADA */
+function entrar(){
+document.getElementById("inicio").style.display="none";
+document.getElementById("contenido").style.display="block";
+
+let audio=document.getElementById("audio");
+audio.play();
+
+sincronizarPoema();
+iniciarContador();
+}
+
+/* SLIDESHOW */
+let i=0;
+const fotos=document.querySelectorAll("#slideshow img");
+const bg=document.getElementById("bg");
+
+setInterval(()=>{
+fotos[i].classList.remove("active");
+i=(i+1)%fotos.length;
+fotos[i].classList.add("active");
+bg.src=fotos[i].src;
+},3000);
+
+/* CORAZONES */
+setInterval(()=>{
+let c=document.createElement("div");
+c.className="corazon";
+c.innerHTML="❤️";
+c.style.left=Math.random()*100+"vw";
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),5000);
+},300);
+
+/* POEMA SINCRONIZADO */
+const poema = [
+{t:0, txt:"Katty... no fue algo planeado,"},
+{t:4, txt:"pero apareciste y todo cambió."},
+{t:8, txt:"Ahora estás en mis pensamientos,"},
+{t:12, txt:"incluso cuando intento no hacerlo."},
+{t:16, txt:"Tu sonrisa tiene algo diferente,"},
+{t:20, txt:"algo que no puedo explicar."},
+{t:24, txt:"Y entre tantas personas,"},
+{t:28, txt:"terminé encontrándote a ti."},
+{t:32, txt:"No sé qué vaya a pasar después,"},
+{t:36, txt:"pero hoy… me gusta que estés aquí."},
+{t:40, txt:"Porque siendo tú,"},
+{t:44, txt:"ya haces todo especial."}
+];
+
+function sincronizarPoema(){
+let audio=document.getElementById("audio");
+let cont=document.getElementById("poema");
+
+audio.ontimeupdate=()=>{
+let tiempo=audio.currentTime;
+
+for(let i=0;i<poema.length;i++){
+if(tiempo>=poema[i].t){
+cont.innerHTML=poema[i].txt;
+}
+}
+};
+}
+
+/* CONTADOR */
+function iniciarContador(){
+let inicio=new Date("2025-01-01"); // cambia si quieres
+
+setInterval(()=>{
+let ahora=new Date();
+let diff=ahora-inicio;
+
+let dias=Math.floor(diff/(1000*60*60*24));
+let horas=Math.floor(diff/(1000*60*60)%24);
+let min=Math.floor(diff/(1000*60)%60);
+
+document.getElementById("contador").innerHTML=
+"⏳ "+dias+" días "+horas+"h "+min+"m contigo";
+},1000);
+}
+
+/* BOTON NO */
+let btnNo=document.getElementById("no");
+btnNo.addEventListener("mouseover",()=>{
+btnNo.style.position="absolute";
+btnNo.style.left=Math.random()*80+"%";
+btnNo.style.top=Math.random()*80+"%";
+});
+
+/* RESPUESTA */
+function si(){
+alert("Sabía que dirías que sí 😏❤️");
+}
+
+</script>
+
+</body>
+</html>
